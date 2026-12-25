@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Locked Notepad</title>
+<meta name="claude:search" content="A password-locked notepad. You write and keep several notes, encrypted in this browser, and unlock them with your password each time you open the page.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%20width%3D%2772%27%20height%3D%2772%27%20role%3D%27img%27%20aria-label%3D%27Locked%20Notepad%20logo%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23ffd54a%27/%3E%3Crect%20x%3D%2713%27%20y%3D%2710%27%20width%3D%2738%27%20height%3D%2746%27%20rx%3D%276%27%20fill%3D%27%23fff%27/%3E%3Cpath%20d%3D%27M20%2019h24M20%2025h24%27%20stroke%3D%27%23c7c7cc%27%20stroke-width%3D%272.5%27/%3E%3Cpath%20d%3D%27M25%2039v-4a7%207%200%200%201%2014%200v4%27%20fill%3D%27none%27%20stroke%3D%27%231d1d1f%27%20stroke-width%3D%274%27/%3E%3Crect%20x%3D%2721%27%20y%3D%2738%27%20width%3D%2722%27%20height%3D%2715%27%20rx%3D%274%27%20fill%3D%27%231d1d1f%27/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#fff;--side:#f2f2f7;--field:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d1d1d6;--accent:#0066cc;--sel:#ffe08a;--selink:#1d1d1f;--bad:#c9251c;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1c1c1e;--side:#2c2c2e;--field:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--line:#48484a;--accent:#409cff;--sel:#8a6d0f;--selink:#fff;--bad:#ff6961}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1c1c1e;--side:#2c2c2e;--field:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--line:#48484a;--accent:#409cff;--sel:#8a6d0f;--selink:#fff;--bad:#ff6961}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+[hidden]{display:none!important}
+select{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px}
+#ask{display:flex;flex-wrap:wrap;gap:6px}#ask input{flex:1}#bad{color:var(--bad);width:100%}
+input,textarea,button,select{font:inherit;color:inherit}
+input{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0;width:100%}
+button{cursor:pointer;background:none;border:0;border-radius:8px;padding:6px 10px;color:var(--accent)}
+.main{background:var(--accent);color:var(--bg);padding:10px}
+#lock{max-width:320px;margin:auto;padding:18vh 20px 20px;display:grid;gap:12px;text-align:center}
+h1{margin:0;font-size:1.7rem}#msg{color:var(--bad);margin:0}
+#app{height:100%;display:flex}
+aside{width:clamp(130px,32%,260px);background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:10px;gap:8px}
+#list{flex:1;overflow:auto}
+#list button{display:block;width:100%;text-align:left;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list button[aria-current=true]{background:var(--sel);color:var(--selink);font-weight:600}
+#naming{display:grid;gap:4px}
+section{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px 16px}
+.bar{display:flex;gap:4px;justify-content:flex-end}
+#name{border:0;padding:8px 0;font-size:1.6rem;font-weight:700;background:none}
+textarea{flex:1;resize:none;border:0;background:none;outline:0;font-size:1.05rem}
+#status{font-size:.8rem;color:var(--mute)}
+</style>
+</head>
+<body>
+<form id="lock">
+<div><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='72' height='72' role='img' aria-label='Locked Notepad logo'><rect width='64' height='64' rx='14' fill='#ffd54a'/><rect x='13' y='10' width='38' height='46' rx='6' fill='#fff'/><path d='M20 19h24M20 25h24' stroke='#c7c7cc' stroke-width='2.5'/><path d='M25 39v-4a7 7 0 0 1 14 0v4' fill='none' stroke='#1d1d1f' stroke-width='4'/><rect x='21' y='38' width='22' height='15' rx='4' fill='#1d1d1f'/></svg></div>
+<h1>Locked Notepad</h1>
+<p id="hint"></p>
+<input id="pw" type="password" placeholder="Password" aria-label="Password" required>
+<input id="pw2" type="password" placeholder="Repeat password" aria-label="Repeat password" hidden>
+<button class="main" id="go">Unlock</button>
+<p id="msg" role="alert"></p>
+</form>
+<main id="app" hidden>
+<aside><button id="add">＋ New</button>
+<form id="naming" hidden><input id="newname" placeholder="Name" aria-label="Name for new entry" required><select id="kind" aria-label="Type"><option value="password">Password</option><option value="letter">Letter</option></select><button class="main">Create</button></form>
+<nav id="list" aria-label="Your entries"></nav><button id="out">Lock</button></aside>
+<section><div class="bar"><button id="show">Hide</button><button id="del">Delete</button></div>
+<form id="ask" hidden><input id="again" type="password" placeholder="Password to show" aria-label="Password to show" required><button class="main">Show</button><span id="bad" role="alert"></span></form>
+<input id="name" aria-label="Entry name"><textarea id="text" aria-label="Password numbers and notes" placeholder="Type your password numbers here"></textarea>
+<div id="status" role="status"></div></section>
+</main>
+<script>
+const KEY='locked-notepad',$=id=>document.getElementById(id);
+let key,salt,notes,cur=0,stored=null,chain=Promise.resolve(),armed=false;
+const b64=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(p,s){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function save(){const data=JSON.stringify(notes),k=key,s=salt;
+chain=chain.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12));
+const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(data));
+stored={s:b64(s),iv:b64(iv),c:b64(c)};localStorage.setItem(KEY,JSON.stringify(stored));$('status').textContent='Saved'})
+.catch(()=>$('status').textContent='Could not save. Copy your text somewhere safe.')}
+function disarm(){armed=false;$('del').textContent='Delete'}
+const title=n=>n.name||'Untitled';
+let open=false;
+const letter=n=>n&&n.type==='letter';
+function paint(){const n=notes[cur],hide=!!n&&!letter(n)&&!open;
+$('text').readOnly=hide;$('text').value=n?(hide?(n.body?'••••••••':''):n.body):'';
+$('text').placeholder=letter(n)?'Write your letter here':'Type your password numbers here';
+$('show').hidden=!n||letter(n);$('show').textContent=open?'Hide':'Show';
+$('ask').hidden=true;$('again').value=$('bad').textContent=''}
+function draw(){disarm();const n=notes[cur];open=!!n&&!n.body;
+$('list').replaceChildren(...notes.map((x,i)=>{const b=document.createElement('button');b.textContent=(letter(x)?'✉️ ':'🔑 ')+title(x);b.setAttribute('aria-current',i===cur);b.onclick=()=>{cur=i;draw()};return b}));
+for(const id of ['name','text','del'])$(id).hidden=!n;
+$('name').value=n?n.name:'';paint()}
+function setup(){$('hint').textContent=stored?'Enter your password to open your notes.':'Create a password. It cannot be recovered if you forget it.';
+$('pw2').hidden=!!stored;$('pw2').required=!stored;$('go').textContent=stored?'Unlock':'Create password'}
+function lock(){if(!key)return;key=notes=null;$('text').value='';$('list').replaceChildren();$('name').value=$('newname').value='';$('naming').hidden=true;$('app').hidden=true;$('lock').hidden=false;setup()}
+$('lock').onsubmit=async e=>{e.preventDefault();const p=$('pw').value;$('msg').textContent='';
+if(!stored&&p!==$('pw2').value){$('msg').textContent='The passwords do not match.';return}
+$('go').disabled=true;
+try{await chain;const s=stored?un(stored.s):crypto.getRandomValues(new Uint8Array(16)),k=await derive(p,s);
+const list=stored?JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(stored.iv)},k,un(stored.c)))):[];
+key=k;salt=s;notes=list.map(n=>typeof n==='string'?{name:n.split('\n')[0].slice(0,40),body:n}:n);cur=0;$('pw').value=$('pw2').value='';$('lock').hidden=true;$('app').hidden=false;$('status').textContent='';draw();if(!stored)save()}
+catch{$('msg').textContent='Wrong password. Try again.'}
+$('go').disabled=false};
+$('text').oninput=()=>{if($('text').readOnly)return;disarm();notes[cur].body=$('text').value;save()};
+$('show').onclick=()=>{if(open){open=false;paint()}else{$('ask').hidden=false;$('again').focus()}};
+$('ask').onsubmit=async e=>{e.preventDefault();const n=notes[cur];
+try{await chain;const k=await derive($('again').value,salt);
+await crypto.subtle.decrypt({name:'AES-GCM',iv:un(stored.iv)},k,un(stored.c));
+if(key&&notes[cur]===n){open=true;paint()}}catch{$('bad').textContent='Wrong password. Try again.'}};
+$('name').oninput=()=>{disarm();notes[cur].name=$('name').value;$('list').children[cur].textContent=(letter(notes[cur])?'✉️ ':'🔑 ')+title(notes[cur]);save()};
+$('show').onclick=()=>mask($('show').textContent==='Hide');
+$('add').onclick=()=>{$('naming').hidden=false;$('newname').focus()};
+$('naming').onsubmit=e=>{e.preventDefault();const name=$('newname').value.trim();if(!name)return;
+notes.push({name,body:'',type:$('kind').value});cur=notes.length-1;$('newname').value='';$('naming').hidden=true;draw();save();$('text').focus()};
+$('del').onclick=()=>{if(!armed){armed=true;$('del').textContent='Confirm delete';return}
+notes.splice(cur,1);cur=0;draw();save()};
+$('out').onclick=lock;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
+try{stored=JSON.parse(localStorage.getItem(KEY));setup()}
+catch{$('hint').textContent='This browser is blocking storage, so notes cannot be opened.';$('go').disabled=true}
+</script>
+</body>
+</html>
